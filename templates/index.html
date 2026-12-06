@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Queue Manager</title>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+<body>
+    <h1>Queue Manager</h1>
+    <p>Current Number: <span id="number">{{ number }}</span></p>
+
+    <h3>Master Controls</h3>
+    <input type="number" id="newNumber" />
+    <button onclick="setNumber()">Set Number</button>
+
+    <script>
+        // Connect to the same origin as the Flask app
+        const socket = io();
+
+        // Update number in real time when server broadcasts
+        socket.on("number_update", data => {
+            console.log("Received update:", data);
+            document.getElementById("number").textContent = data.number;
+        });
+
+        // Master sends update via HTTP
+        function setNumber() {
+            const value = document.getElementById("newNumber").value;
+            fetch(`/set/${value}`, { method: "POST" });
+        }
+    </script>
+</body>
+</html>

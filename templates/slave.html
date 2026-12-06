@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slave Display</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd',
+                            400: '#60a5fa', 500: '#3b82f6', 600: '#2060DF', 700: '#1d4ed8',
+                            800: '#1e40af', 900: '#1e3a8a',
+                        },
+                    },
+                },
+            },
+        }
+    </script>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <style>
+        #number {
+            font-size: clamp(6rem, 38vmin, 48rem);
+            line-height: 1;
+            transition: transform 0.25s ease;
+        }
+        #number.pop {
+            transform: scale(1.08);
+        }
+    </style>
+</head>
+<body class="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-brand-600 to-brand-800 px-4 text-center text-white antialiased">
+
+    <img src="https://www.sciclubtarcento.it/wp-content/uploads/2024/11/LOGO-COL_sci-club-160px-e1732547851647.png"
+         alt="Logo" class="mb-6 h-24 w-24 object-contain drop-shadow-lg sm:mb-10 sm:h-32 sm:w-32">
+
+    <h1 class="mb-2 text-2xl font-bold sm:mb-4 sm:text-4xl">Iscrizioni Corsi Sci 2027</h1>
+    <p class="mb-4 text-sm font-medium uppercase tracking-widest text-brand-100 sm:mb-6 sm:text-lg">Numero corrente</p>
+
+    <span id="number" class="font-black tabular-nums">{{ number }}</span>
+
+    <audio id="updateSound" src="/static/ding.mp3" preload="auto"></audio>
+
+    <script>
+        const socket = io();
+        const numberEl = document.getElementById("number");
+        const sound = document.getElementById("updateSound");
+
+        socket.on("number_update", data => {
+            numberEl.textContent = data.number;
+            numberEl.classList.add("pop");
+            setTimeout(() => numberEl.classList.remove("pop"), 300);
+            sound.currentTime = 0;
+            sound.play().catch(() => {});
+        });
+    </script>
+</body>
+</html>

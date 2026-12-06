@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Queue Manager — Master</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd',
+                            400: '#60a5fa', 500: '#3b82f6', 600: '#2060DF', 700: '#1d4ed8',
+                            800: '#1e40af', 900: '#1e3a8a',
+                        },
+                    },
+                },
+            },
+        }
+    </script>
+    <style type="text/tailwindcss">
+        input:not([type="submit"]):not([type="button"]) {
+            @apply w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base text-gray-900 placeholder-gray-500 shadow-sm transition focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none;
+        }
+    </style>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+<body class="min-h-screen bg-gray-50 text-gray-900 antialiased">
+
+    <header class="sticky top-0 z-30 border-b border-gray-200 bg-white/90 backdrop-blur">
+        <div class="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3 sm:px-6">
+            <img src="https://www.sciclubtarcento.it/wp-content/uploads/2024/11/LOGO-COL_sci-club-160px-e1732547851647.png"
+                 alt="Logo" class="h-10 w-10 rounded-full object-cover ring-2 ring-brand-100">
+            <div>
+                <p class="text-sm font-bold leading-tight text-gray-900">Queue Manager</p>
+                <p class="text-xs text-gray-500">Sci Club Tarcento &mdash; Controllo code</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="mx-auto max-w-3xl space-y-5 p-4 sm:p-6">
+
+        <!-- Current number -->
+        <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+            <div class="flex items-center gap-4">
+                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                    <i data-feather="hash" class="h-6 w-6"></i>
+                </span>
+                <div>
+                    <p class="text-sm text-gray-500">Numero corrente</p>
+                    <p id="currentNumber" class="text-4xl font-bold text-brand-600 sm:text-5xl">{{ number }}</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Controls -->
+        <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+            <div class="mb-4 flex items-center gap-4">
+                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                    <i data-feather="edit-2" class="h-6 w-6"></i>
+                </span>
+                <div>
+                    <p class="text-base font-semibold text-gray-900">Aggiorna il numero</p>
+                    <p class="text-sm text-gray-500">Il display si aggiorna in tempo reale</p>
+                </div>
+            </div>
+
+            <form onsubmit="return setNumber(event)" class="flex flex-col gap-3 sm:flex-row sm:items-end">
+                <div class="flex-1">
+                    <label for="newNumber" class="mb-1 block text-sm font-medium text-gray-700">Numero</label>
+                    <input type="number" id="newNumber" inputmode="numeric" placeholder="Inserisci il numero"
+                           value="{{ number }}" min="0" step="1">
+                </div>
+                <div class="flex gap-3">
+                    <button type="submit"
+                            class="flex flex-1 items-center justify-center gap-2 rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-600/40 sm:flex-none">
+                        <i data-feather="check" class="h-4 w-4"></i>
+                        Imposta
+                    </button>
+                    <button type="button" onclick="nextNumber()"
+                            class="flex flex-1 items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 shadow-sm transition hover:border-brand-300 hover:text-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 sm:flex-none">
+                        <i data-feather="arrow-right" class="h-4 w-4"></i>
+                        Prossimo
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <footer class="pt-2 text-center text-xs text-gray-400">
+            Sci Club Tarcento &mdash; Iscrizioni Corsi Sci
+        </footer>
+    </main>
+
+    <script>
+        feather.replace();
+
+        const socket = io();
+        const currentEl = document.getElementById("currentNumber");
+        const inputEl = document.getElementById("newNumber");
+
+        socket.on("number_update", data => {
+            currentEl.textContent = data.number;
+            inputEl.value = data.number;
+        });
+
+        function setNumber(event) {
+            if (event) event.preventDefault();
+            const value = parseInt(inputEl.value, 10);
+            if (Number.isNaN(value) || value < 0) return false;
+            fetch(`/set/${value}`, { method: "POST" });
+            return false;
+        }
+
+        function nextNumber() {
+            let value = parseInt(inputEl.value, 10);
+            if (Number.isNaN(value)) value = parseInt(currentEl.textContent, 10) || 0;
+            inputEl.value = value + 1;
+            setNumber();
+        }
+    </script>
+</body>
+</html>
