@@ -6,13 +6,13 @@ socketio = SocketIO(app, cors_allowed_origins="*")
 
 current_number = 0
 
-@app.route("/master")
-def master():
-    return render_template("master.html", number=current_number)
+@app.route("/controller")
+def controller():
+    return render_template("controller.html", number=current_number)
 
-@app.route("/slave")
-def slave():
-    return render_template("slave.html", number=current_number)
+@app.route("/display")
+def display():
+    return render_template("display.html", number=current_number)
 
 @app.route("/set/<int:value>", methods=["POST"])
 def set_number(value):

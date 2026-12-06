@@ -8,7 +8,7 @@
     <h1>Queue Manager</h1>
     <p>Current Number: <span id="number">{{ number }}</span></p>
 
-    <h3>Master Controls</h3>
+    <h3>Controller Controls</h3>
     <input type="number" id="newNumber" />
     <button onclick="setNumber()">Set Number</button>
 
@@ -22,7 +22,7 @@
             document.getElementById("number").textContent = data.number;
         });
 
-        // Master sends update via HTTP
+        // Controller sends update via HTTP
         function setNumber() {
             const value = document.getElementById("newNumber").value;
             fetch(`/set/${value}`, { method: "POST" });

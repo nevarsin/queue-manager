@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Single-file Flask + Flask-SocketIO app for a shared queue-number display: a "master" page sets the number, "slave" display clients update live over Socket.IO.
+Single-file Flask + Flask-SocketIO app for a shared queue-number display: a "controller" page sets the number, "display" clients update live over Socket.IO.
 
 ## Running
 
@@ -9,10 +9,10 @@ Single-file Flask + Flask-SocketIO app for a shared queue-number display: a "mas
 
 ## Architecture notes
 
-- The whole backend is `app.py` (~27 lines). Routes: `/master` (control UI), `/slave` (big-number display), `POST /set/<int:value>` (sets state, broadcasts `number_update`). There is no `/` route — `templates/index.html` is orphaned/unused.
+- The whole backend is `app.py` (~27 lines). Routes: `/controller` (control UI), `/display` (big-number display), `POST /set/<int:value>` (sets state, broadcasts `number_update`). There is no `/` route — `templates/index.html` is orphaned/unused.
 - State is a module global (`current_number`), in-memory only; it resets on restart. No DB, no auth, no persistence.
-- Frontend has no build step. `slave.html` loads the socket.io JS client (4.7.2, CDN) and its logo from external URLs — display devices need internet access. `static/` contains only `ding.mp3`.
+- Frontend has no build step. `display.html` loads the socket.io JS client (4.7.2, CDN) and its logo from external URLs — display devices need internet access. `static/` contains only `ding.mp3`.
 
 ## Verification
 
-- No tests, linter, CI, or git repo. Verify manually: start the server, `curl -X POST localhost:5000/set/42`, then check `/slave` renders 42; use a `python-socketio` client to confirm the `number_update` event is actually broadcast.
+- No tests, linter, CI, or git repo. Verify manually: start the server, `curl -X POST localhost:5000/set/42`, then check `/display` renders 42; use a `python-socketio` client to confirm the `number_update` event is actually broadcast.
